@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>芋おならワールド</title>
+<meta property="og:title" content="芋おならワールド">
+<meta property="og:description" content="芋を食いまくって、おならで地球規模に飛ぶ。飛距離勝負。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sa008ta.github.io/imo-onara/">
+<meta property="og:image" content="https://sa008ta.github.io/imo-onara/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="芋おならワールド">
+<meta name="twitter:description" content="芋を食いまくって、おならで地球規模に飛ぶ。飛距離勝負。">
+<meta name="twitter:image" content="https://sa008ta.github.io/imo-onara/cover.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+  html, body { height: 100%; overflow: hidden; background: #79a6d2; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #tapLayer { position: fixed; inset: 0; z-index: 3; touch-action: none; }
+  .pill { position: fixed; z-index: 5; background: rgba(24,32,20,.78); color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: bold; pointer-events: none; white-space: nowrap; }
+  #timePill { top: 10px; left: 10px; }
+  #imoPill { top: 10px; right: 10px; }
+  #distPill { top: 10px; left: 50%; transform: translateX(-50%); font-size: 24px; padding: 8px 20px; display: none; }
+  #placePill { top: 62px; left: 50%; transform: translateX(-50%); font-size: 13.5px; display: none; }
+  #gasWrap { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(78vw, 340px); pointer-events: none; display: none; }
+  #gasLabel { color: #fff; font-size: 13px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,.5); margin-bottom: 4px; text-align: center; }
+  #gasBarBg { height: 16px; border-radius: 999px; background: rgba(0,0,0,.45); overflow: hidden; border: 2px solid rgba(255,255,255,.65); }
+  #gasBar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #9ed07a, #f2d54e, #ef7d3c); transition: width .12s linear; }
+  #pop { position: fixed; left: 50%; top: 30%; transform: translate(-50%,-50%) scale(.6); z-index: 6; font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 18px rgba(0,0,0,.25); opacity: 0; pointer-events: none; white-space: nowrap; }
+  #pop.on { animation: popA .8s ease-out forwards; }
+  @keyframes popA { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.6); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); } 32% { transform: translate(-50%,-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-58%) scale(1); } }
+  .screen { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(10,20,12,.45); padding: 16px; }
+  .screen.on { display: flex; }
+  .card { background: #fffdf5; border-radius: 20px; padding: 22px 20px; width: min(92vw, 380px); max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  .card h1 { font-size: 27px; margin-bottom: 4px; }
+  .card .sub { font-size: 13px; color: #667; margin-bottom: 14px; line-height: 1.6; }
+  .btn { display: block; width: 100%; border: none; border-radius: 999px; padding: 14px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 10px; font-family: inherit; }
+  .btn.main { background: #7a4a21; color: #fff; }
+  .btn.sub2 { background: #e8e2d2; color: #444; }
+  .btn.share { background: #111; color: #fff; }
+  #nameInput { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd5bd; border-radius: 12px; text-align: center; font-family: inherit; margin-bottom: 4px; }
+  #titleBest, #resBest { font-size: 13px; color: #887; margin-top: 10px; }
+  #resDist { font-size: 46px; font-weight: 900; line-height: 1.15; }
+  #resDist small { font-size: 20px; }
+  #resTitle { font-size: 20px; font-weight: 900; margin: 2px 0 4px; }
+  #resComment { font-size: 13.5px; color: #555; margin-bottom: 10px; line-height: 1.6; }
+  .row { display: flex; justify-content: space-between; font-size: 14.5px; padding: 5px 6px; border-bottom: 1px dashed #ddd5bd; }
+  .row b { font-weight: 900; }
+  .rkRow { display: flex; justify-content: space-between; font-size: 14.5px; padding: 6px; border-bottom: 1px dashed #ddd5bd; }
+  .rkRow.me { background: #fdf3d0; font-weight: bold; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="tapLayer"></div>
+<div class="pill" id="timePill" style="display:none">⏱ 10.0</div>
+<div class="pill" id="imoPill" style="display:none">🍠 ×0</div>
+<div class="pill" id="distPill">0 m</div>
+<div class="pill" id="placePill"></div>
+<div id="gasWrap"><div id="gasLabel">ガス</div><div id="gasBarBg"><div id="gasBar"></div></div></div>
+<div id="pop"></div>
+<div id="readyText"></div>
+<style>
+  #readyText { position: fixed; z-index: 8; left: 50%; top: 34%; transform: translateX(-50%); font-size: 58px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(90,50,10,.45), 0 6px 18px rgba(0,0,0,.35); opacity: 0; pointer-events: none; white-space: nowrap; }
+  #readyText.go { animation: readyA .45s ease-out forwards; }
+  #readyText.go2 { animation: readyA .45s ease-out forwards; color: #ffd94e; }
+  @keyframes readyA { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 30% { opacity: 1; transform: translateX(-50%) scale(1.12); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+</style>
+<div id="igniteWrap"><div id="ringTarget"></div><div id="ringMove"></div><div id="igniteLabel">点火のタイミングでタップ！</div></div>
+<div id="angleWrap"><div id="angleLabel">発射角度を決めろ！</div><div id="angleDeg">45°</div><div id="angleBar"><div id="angleZone"></div><div id="angleMark"></div></div></div>
+<div id="placePop"></div>
+<style>
+  #angleWrap { position: fixed; inset: 0; z-index: 6; display: none; pointer-events: none; }
+  #angleWrap.on { display: block; }
+  #angleLabel { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); font-size: 21px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); white-space: nowrap; }
+  #angleDeg { position: absolute; right: 64px; top: 50%; transform: translateY(-50%); font-size: 46px; font-weight: 900; color: #ffd94e; text-shadow: 0 3px 0 rgba(90,50,10,.4), 0 6px 16px rgba(0,0,0,.35); }
+  #angleBar { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 30px; height: 46vh; max-height: 400px; border-radius: 15px; background: linear-gradient(0deg, #e2543e 0%, #f2c14e 38%, #7ec850 50%, #f2c14e 62%, #e2543e 100%); border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 14px rgba(0,0,0,.3); overflow: hidden; }
+  #angleZone { position: absolute; left: 0; right: 0; bottom: 42.8%; height: 14.4%; background: rgba(255,255,255,.38); }
+  #angleMark { position: absolute; left: -2px; right: -2px; height: 7px; margin-bottom: -3.5px; background: #fff; border-radius: 3px; box-shadow: 0 0 8px rgba(0,0,0,.55); bottom: 0%; }
+  #placePop { position: fixed; z-index: 8; left: 50%; top: 13%; transform: translateX(-50%); font-size: 29px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(30,60,110,.45), 0 6px 18px rgba(0,0,0,.4); opacity: 0; pointer-events: none; white-space: nowrap; }
+  #placePop.on { animation: placeA 1.5s ease-out forwards; }
+  @keyframes placeA { 0% { opacity: 0; transform: translateX(-50%) scale(.7); } 12% { opacity: 1; transform: translateX(-50%) scale(1.06); } 20% { transform: translateX(-50%) scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
+</style>
+<style>
+  .onomat { position: fixed; z-index: 7; font-weight: 900; color: #5a3a1a; text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 2px 4px rgba(255,255,255,.8); pointer-events: none; animation: onoA .78s ease-out forwards; white-space: nowrap; }
+  @keyframes onoA { 0% { opacity: 0; transform: translateY(10px) scale(.7) rotate(var(--rot)); } 18% { opacity: 1; transform: translateY(0) scale(1.08) rotate(var(--rot)); } 100% { opacity: 0; transform: translateY(-34px) scale(1) rotate(var(--rot)); } }
+</style>
+<style>
+  @keyframes rPop { 0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.8); } 25% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.12); } 100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(1); } }
+  #igniteWrap { position: fixed; inset: 0; z-index: 6; display: none; pointer-events: none; }
+  #igniteWrap.on { display: block; }
+  #ringTarget { position: absolute; left: 50%; top: 56%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border: 4px dashed rgba(255,255,255,.85); border-radius: 50%; }
+  #ringTarget.hot { border-color: #ffb340; border-style: solid; box-shadow: 0 0 22px rgba(255,179,64,.8); }
+  #ringMove { position: absolute; left: 50%; top: 56%; border: 6px solid #ffb340; border-radius: 50%; transform: translate(-50%,-50%); }
+  #igniteLabel { position: absolute; left: 50%; top: calc(56% + 92px); transform: translateX(-50%); color: #fff; font-size: 17px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,.55); white-space: nowrap; }
+</style>
+
+<div class="screen on" id="titleScr">
+  <div class="card">
+    <h1>🍠 芋おならワールド</h1>
+    <p class="sub">10秒間、連打で芋を食いまくれ。<br>おなら一発、地球規模に飛ぶ。飛距離勝負。</p>
+    <input id="nameInput" maxlength="10" placeholder="名前（10文字まで）">
+    <button class="btn main" id="startBtn">スタート</button>
+    <button class="btn sub2" id="rankBtn">🏆 ランキング</button>
+    <p id="titleBest"></p>
+  </div>
+</div>
+
+<div class="screen" id="resultScr">
+  <div class="card">
+    <p id="resDist">0<small> m</small></p>
+    <p id="resTitle"></p>
+    <p id="resComment"></p>
+    <div class="row"><span>食べた芋</span><b id="resImo">0個</b></div>
+    <div class="row"><span>角度</span><b id="resAngle">―</b></div>
+    <div class="row"><span>点火</span><b id="resIgnite">―</b></div>
+    <div class="row"><span>着地</span><b id="resPlace">―</b></div>
+    <button class="btn main" id="againBtn">もう一回</button>
+    <button class="btn share" id="shareBtn">共有</button>
+    <button class="btn sub2" id="toTitleBtn">タイトルへ</button>
+    <p id="resBest"></p>
+  </div>
+</div>
+
+<div class="screen" id="rankScr">
+  <div class="card">
+    <h1>🏆 ランキング</h1>
+    <p class="sub">飛距離（m）</p>
+    <div id="rankList">読み込み中…</div>
+    <button class="btn sub2" id="rankBackBtn">もどる</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const fmt = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const fmtDist = v => v >= 1000000 ? fmt(Math.round(v / 1000)) + ' km' : fmt(v) + ' m'; // huge flights read in km
+const fmtDistHtml = v => v >= 1000000 ? fmt(Math.round(v / 1000)) + '<small> km</small>' : fmt(v) + '<small> m</small>';
+
+/* ---------- storage / pid / name ---------- */
+function storeGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : +v; } catch (e) { return d; } }
+function storeSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+function storeGetS(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function storeSetS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+const PID = (() => { let id = storeGetS('imo_pid', ''); if (!id) { id = 'p' + Math.random().toString(36).slice(2, 10); storeSetS('imo_pid', id); } return id; })();
+function myName() { return cleanName(storeGetS('imo_name', ''), 'NONAME') || 'NONAME'; }
+
+const NG_WORDS = [
+  'ちんこ', 'チンコ', 'ちんぽ', 'チンポ', 'ちんちん', 'チンチン', 'ちんかす', 'まんこ', 'マンコ', 'おまんこ', 'まんかす',
+  'きんたま', 'キンタマ', '金玉', 'たまきん', 'くりとりす', 'クリトリス', '陰核', 'いんかく',
+  'ペニス', 'ぺにす', '陰茎', 'いんけい', '膣', '肛門', 'こうもん', 'アナル', 'あなる',
+  'セックス', 'せっくす', 'エロ', 'えろ', 'オナニー', 'おなにー', '自慰', '射精', 'しゃせい', '精液', 'せいえき', '精子',
+  'フェラ', 'ふぇら', 'パイズリ', 'ぱいずり', '手コキ', 'てこき', '中出し', 'なかだし', '潮吹き', 'しおふき',
+  '勃起', 'ぼっき', '淫乱', 'いんらん', '淫', '変態', 'へんたい', '痴漢', 'ちかん', 'レイプ', 'れいぷ', '強姦', 'ごうかん',
+  'ロリ', 'ろり', 'ショタ', 'しょた', 'ふたなり', '風俗', 'ふうぞく', 'ソープランド', 'そーぷ', '愛液', 'あいえき',
+  '巨乳', 'きょにゅう', 'おっぱい', 'オッパイ', '乳首', 'ちくび', '処女', 'しょじょ', '童貞', 'どうてい',
+  'ヤリマン', 'やりまん', 'ビッチ', 'びっち', '売春', 'ばいしゅん', '援交', 'えんこう', 'パパ活', 'ぱぱかつ',
+  'うんこ', 'ウンコ', 'くそったれ', 'クソッタレ', '死ね', 'しね',
+  'fuck', 'shit', 'dick', 'cock', 'pussy', 'bitch', 'porn', 'sex', 'anal', 'cum', 'tits', 'boobs', 'penis', 'vagina', 'hentai', 'whore', 'slut', 'nigger'
+];
+function ngNorm(s) {
+  return (s || '').toLowerCase()
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[\s　・._\-ー]/g, '');
+}
+const NG_NORM = NG_WORDS.map(ngNorm);
+function hasNG(s) { const n = ngNorm(s); return NG_NORM.some(w => w && n.includes(w)); }
+function cleanName(s, fallback) {
+  s = (s || '').trim();
+  if (!s || !hasNG(s)) return s;
+  let out = s;
+  for (const w of NG_WORDS) out = out.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '＊'.repeat(Math.max(2, w.length)));
+  return hasNG(out) ? fallback : out;
+}
+const sanitizeName = cleanName;
+
+
+/* ---------- sound ---------- */
+let AC = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noiseBurst(dur, freq, vol, delay = 0, type = 'lowpass') {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay, len = Math.max(1, (dur * c.sampleRate) | 0);
+  const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(); src.buffer = buf;
+  const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
+}
+const sfxLast = {};
+function sfxGate(key, ms) { const t = performance.now(); if (sfxLast[key] && t - sfxLast[key] < ms) return false; sfxLast[key] = t; return true; }
+let windGain = null, windFilter = null;
+function windStart() {
+  const c = ac(); if (!c || windGain) return;
+  const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+  windFilter = c.createBiquadFilter(); windFilter.type = 'bandpass'; windFilter.frequency.value = 400; windFilter.Q.value = 0.6;
+  windGain = c.createGain(); windGain.gain.value = 0;
+  src.connect(windFilter); windFilter.connect(windGain); windGain.connect(c.destination); src.start();
+}
+function windSet(v) { if (windGain) { windGain.gain.value = clamp(v * 0.14, 0, 0.16); windFilter.frequency.value = 300 + v * 700; } }
+const sfx = {
+  munch: () => { if (!sfxGate('munch', 55)) return; noiseBurst(0.06, 500, 0.16); tone(160, 90, 0.06, 'triangle', 0.10); },
+  burp: () => { tone(110, 55, 0.22, 'sawtooth', 0.10); noiseBurst(0.15, 300, 0.08); },
+  launch: () => { tone(200, 34, 0.85, 'sawtooth', 0.30); noiseBurst(0.7, 900, 0.30); noiseBurst(0.4, 2400, 0.12, 0.05, 'highpass'); },
+  puff: () => { if (!sfxGate('puff', 130)) return; noiseBurst(0.10, 700, 0.07); },
+  splash: () => { noiseBurst(0.5, 1200, 0.22); noiseBurst(0.8, 500, 0.14, 0.1); },
+  thud: () => { noiseBurst(0.25, 220, 0.30); tone(70, 40, 0.25, 'sine', 0.25); },
+  fanfare: () => { tone(660, 660, 0.10, 'square', 0.07); tone(880, 880, 0.10, 'square', 0.07, 0.10); tone(1320, 1320, 0.18, 'square', 0.07, 0.20); },
+  ui: () => tone(700, 700, 0.05, 'sine', 0.06),
+};
+
+/* ---------- ranking (Forms + Sheets) ---------- */
+const RANK_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdwVMk7QH6yiq5DJnWlHbSlC8Lyjpe3_50HYOiWGicFBMC0_Q/formResponse';
+const RANK_ENT = { name: 'entry.2084516097', score: 'entry.585501628', pid: 'entry.912992328', date: 'entry.398694732' };
+const RANK_SHEET = '13YMHUzIFUc_mmcWCCGIxWkBh2mzPe-61OLfTM86jZJ0';
+function formPost(data) {
+  try { fetch(RANK_FORM, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams(data) }).catch(() => {}); } catch (e) {}
+}
+function submitScore(dist) {
+  if (dist <= storeGet('imo_sub', 0)) return;
+  storeSet('imo_sub', dist);
+  formPost({ [RANK_ENT.name]: myName(), [RANK_ENT.score]: String(dist), [RANK_ENT.pid]: PID, [RANK_ENT.date]: new Date().toISOString() });
+}
+async function loadRanking() {
+  const list = $('rankList');
+  list.textContent = '読み込み中…';
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' + RANK_SHEET + '/gviz/tq?tqx=out:json&cb=' + Date.now();
+    const txt = await (await fetch(url)).text();
+    const json = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    const rows = (json.table && json.table.rows) || [];
+    const best = new Map();
+    for (const r of rows) {
+      const c = r.c || [];
+      const name = c[1] && c[1].v != null ? String(c[1].v) : 'NONAME';
+      const score = c[2] && c[2].v != null ? +c[2].v : NaN;
+      const pid = c[3] && c[3].v != null ? String(c[3].v) : '';
+      if (!pid || pid === 'pid' || isNaN(score)) continue;
+      if (!best.has(pid) || score > best.get(pid).score) best.set(pid, { name, score });
+    }
+    const mySub = storeGet('imo_sub', 0);
+    if (mySub > 0 && (!best.has(PID) || best.get(PID).score < mySub)) {
+      formPost({ [RANK_ENT.name]: myName(), [RANK_ENT.score]: String(mySub), [RANK_ENT.pid]: PID, [RANK_ENT.date]: new Date().toISOString() });
+      best.set(PID, { name: myName(), score: mySub });
+    }
+    const arr = [...best.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 20);
+    if (!arr.length) { list.textContent = 'まだ記録がありません'; return; }
+    list.innerHTML = arr.map(([pid, e], i) => '<div class="rkRow' + (pid === PID ? ' me' : '') + '"><span>' + (i + 1) + '. ' + cleanName(e.name, 'NONAME').replace(/</g, '&lt;') + '</span><b>' + fmtDist(e.score) + '</b></div>').join('');
+  } catch (e) { list.textContent = '読み込めませんでした'; }
+}
+
+/* ---------- three setup ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x79a6d2);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x5a6b46, 0.95));
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.1); sun.position.set(6, 12, 7); scene.add(sun);
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+/* ---------- materials ---------- */
+const M = {
+  skin: new THREE.MeshLambertMaterial({ color: 0xf2c49b }),
+  samue: new THREE.MeshLambertMaterial({ color: 0x35507a }),
+  samueTrim: new THREE.MeshLambertMaterial({ color: 0xf5efe0 }),
+  pants: new THREE.MeshLambertMaterial({ color: 0x2c3e57 }),
+  sash: new THREE.MeshLambertMaterial({ color: 0xa03d2d }),
+  hat: new THREE.MeshLambertMaterial({ color: 0xdcbd72 }),
+  hatBand: new THREE.MeshLambertMaterial({ color: 0xb03a2e }),
+  white: new THREE.MeshLambertMaterial({ color: 0xf7f4ec }),
+  wood: new THREE.MeshLambertMaterial({ color: 0x8a613c }),
+  woodDark: new THREE.MeshLambertMaterial({ color: 0x6b4527 }),
+  imo: new THREE.MeshLambertMaterial({ color: 0x7a4a63 }),
+  imoCut: new THREE.MeshLambertMaterial({ color: 0xf2c14e }),
+  gold: new THREE.MeshLambertMaterial({ color: 0xffc93c, emissive: 0x8a5c00 }),
+  leaf: new THREE.MeshLambertMaterial({ color: 0x4d8a3d }),
+  dirt: new THREE.MeshLambertMaterial({ color: 0x8a6844 }),
+  cloud: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 }),
+  red: new THREE.MeshLambertMaterial({ color: 0xc23b2a }),
+};
+function box(w, h, d, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
+function cyl(rt, rb, h, mat, x = 0, y = 0, z = 0, seg = 10) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); return m; }
+function sph(r, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat); m.position.set(x, y, z); return m; }
+
+/* ---------- ground & sky ---------- */
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x77a24b });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 90), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -6); scene.add(ground);
+const stars = (() => {
+  const n = 320, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const a = rand(-1, 1) * 140, y = rand(14, 90), z = rand(-70, 30); pos.set([a, y, z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, opacity: 0, fog: false });
+  const p = new THREE.Points(g, m); scene.add(p); return p;
+})();
+const moonMesh = sph(2.6, new THREE.MeshBasicMaterial({ color: 0xf5efce, fog: false }), 26, 24, -40);
+moonMesh.material.transparent = true; moonMesh.material.opacity = 0; scene.add(moonMesh);
+
+/* ---------- farm set (title / eat) ---------- */
+const swayFns = [];
+const farm = new THREE.Group(); scene.add(farm);
+{
+  const dirtPatch = cyl(2.3, 2.3, 0.06, M.dirt, 0, 0.03, 0.4, 20); farm.add(dirtPatch);
+  // fence behind
+  for (let i = -3; i <= 3; i++) farm.add(box(0.12, 0.9, 0.12, M.woodDark, i * 1.5, 0.45, -2.6));
+  farm.add(box(10, 0.1, 0.06, M.wood, 0, 0.72, -2.6)); farm.add(box(10, 0.1, 0.06, M.wood, 0, 0.34, -2.6));
+  // farmhouse silhouette (left back)
+  const house = new THREE.Group();
+  house.add(box(2.6, 1.6, 1.8, M.white, 0, 0.8, 0));
+  const roof = cyl(0.01, 1.9, 0.9, M.woodDark, 0, 2.0, 0, 4); roof.rotation.y = Math.PI / 4; roof.scale.z = 0.75; house.add(roof);
+  house.add(box(0.7, 1.0, 0.06, M.woodDark, 0.3, 0.5, 0.93));
+  house.position.set(-5.4, 0, -3.4); farm.add(house);
+  // field rows to the right
+  for (let i = 0; i < 4; i++) {
+    const row = box(3.6, 0.22, 0.5, M.dirt, 4.6, 0.11, -1.2 + i * 0.95); farm.add(row);
+    for (let j = 0; j < 4; j++) { const lv = sph(0.17, M.leaf, 3.4 + j * 0.85, 0.3, -1.2 + i * 0.95); lv.scale.y = 0.55; farm.add(lv); }
+  }
+  // layered mountains + sun (backdrop)
+  const mtnMat = new THREE.MeshBasicMaterial({ color: 0x87a3c2, fog: false });
+  const mtnMat2 = new THREE.MeshBasicMaterial({ color: 0x9db4cf, fog: false });
+  const mt1 = cyl(0.5, 8.5, 7.5, mtnMat, -13, 3.4, -36, 7); farm.add(mt1);
+  const mt2 = cyl(0.5, 10, 8.5, mtnMat2, 7, 3.9, -40, 7); farm.add(mt2);
+  const mt3 = cyl(0.5, 6.5, 5.5, mtnMat, 21, 2.5, -34, 7); farm.add(mt3);
+  farm.add(sph(1.7, new THREE.MeshBasicMaterial({ color: 0xffe9a8, fog: false }), -14, 11, -32));
+  // kei truck (left, loaded with imo crates)
+  const truck = new THREE.Group();
+  const tSilver = new THREE.MeshLambertMaterial({ color: 0xc8ccd2 });
+  const tGlass = new THREE.MeshLambertMaterial({ color: 0x2c3e50 });
+  const tBlack = new THREE.MeshLambertMaterial({ color: 0x222222 });
+  truck.add(box(1.1, 0.72, 1.02, M.white, -0.62, 0.82, 0)); // cab
+  const shield = box(0.05, 0.46, 0.88, tGlass, -1.16, 0.98, 0); shield.rotation.z = 0.22; truck.add(shield);
+  truck.add(box(0.34, 0.3, 0.9, tGlass, -0.28, 0.98, 0)); // cab rear window band
+  truck.add(box(1.35, 0.16, 1.12, tSilver, 0.62, 0.52, 0)); // bed floor
+  truck.add(box(1.35, 0.34, 0.06, tSilver, 0.62, 0.76, -0.53)); truck.add(box(1.35, 0.34, 0.06, tSilver, 0.62, 0.76, 0.53));
+  truck.add(box(0.06, 0.34, 1.12, tSilver, 1.28, 0.76, 0));
+  truck.add(box(0.55, 0.3, 0.5, M.wood, 0.45, 0.75, -0.2)); truck.add(box(0.55, 0.3, 0.5, M.wood, 0.95, 0.75, 0.22)); // crates in bed
+  for (const wx of [-0.85, 0.85]) for (const wz of [-0.56, 0.56]) { const w = cyl(0.21, 0.21, 0.12, tBlack, wx, 0.21, wz); w.rotation.x = Math.PI / 2; truck.add(w); }
+  truck.add(sph(0.06, new THREE.MeshLambertMaterial({ color: 0xffe9a8 }), -1.2, 0.62, -0.32));
+  truck.add(sph(0.06, new THREE.MeshLambertMaterial({ color: 0xffe9a8 }), -1.2, 0.62, 0.32));
+  truck.position.set(-4.05, 0, -1.5); truck.rotation.y = 0.5; farm.add(truck);
+  // scarecrow in the field (right)
+  const scare = new THREE.Group();
+  scare.add(cyl(0.05, 0.05, 1.75, M.woodDark, 0, 0.87, 0));
+  scare.add(box(1.2, 0.06, 0.06, M.woodDark, 0, 1.34, 0));
+  scare.add(box(0.54, 0.64, 0.3, new THREE.MeshLambertMaterial({ color: 0x3f6186 }), 0, 1.06, 0));
+  scare.add(cyl(0.15, 0.44, 0.55, M.hat, 0, 0.55, 0, 10));
+  scare.add(sph(0.17, M.skin, 0, 1.58, 0));
+  scare.add(cyl(0.3, 0.32, 0.07, M.hat, 0, 1.72, 0, 12));
+  scare.add(cyl(0.13, 0.15, 0.14, M.hat, 0, 1.8, 0, 10));
+  scare.position.set(3.05, 0, -2.3); scare.rotation.y = -0.4; farm.add(scare);
+  swayFns.push(t => { scare.rotation.z = Math.sin(t * 0.9) * 0.045; });
+  // persimmon tree (right back)
+  const kaki = new THREE.Group();
+  const kTrunk = cyl(0.09, 0.14, 1.5, M.woodDark, 0, 0.75, 0); kTrunk.rotation.z = 0.1; kaki.add(kTrunk);
+  const kLeaf = new THREE.MeshLambertMaterial({ color: 0x3e7040 });
+  kaki.add(sph(0.95, kLeaf, 0, 1.95, 0)); kaki.add(sph(0.7, kLeaf, 0.75, 1.6, 0.2)); kaki.add(sph(0.65, kLeaf, -0.7, 1.65, -0.15));
+  const kFruit = new THREE.MeshLambertMaterial({ color: 0xe87e2e });
+  for (let i = 0; i < 13; i++) { const a = rand(0, Math.PI * 2), r = rand(0.55, 1.0); kaki.add(sph(0.075, kFruit, Math.cos(a) * r, 1.95 + Math.sin(a * 2.3) * 0.45 - 0.25, Math.sin(a) * r * 0.7)); }
+  kaki.position.set(5.1, 0, -4.4); farm.add(kaki);
+  // laundry line next to the house
+  const wash = new THREE.Group();
+  wash.add(cyl(0.04, 0.04, 1.7, M.woodDark, -0.95, 0.85, 0)); wash.add(cyl(0.04, 0.04, 1.7, M.woodDark, 0.95, 0.85, 0));
+  wash.add(box(2.0, 0.03, 0.03, M.woodDark, 0, 1.68, 0));
+  const clothCols = [0xffffff, 0x9fc4e8, 0xf2b8c6];
+  for (let i = 0; i < 3; i++) {
+    const pivot = new THREE.Group(); pivot.position.set(-0.62 + i * 0.62, 1.68, 0);
+    pivot.add(box(0.5, 0.68, 0.03, new THREE.MeshLambertMaterial({ color: clothCols[i] }), 0, -0.36, 0));
+    wash.add(pivot);
+    swayFns.push(t => { pivot.rotation.x = Math.sin(t * 1.6 + i * 0.9) * 0.17; });
+  }
+  wash.position.set(-3.1, 0, -3.4); farm.add(wash);
+}
+/* imo crate */
+function makeImo() {
+  const g = new THREE.Group();
+  const body = sph(0.16, M.imo); body.scale.set(1, 0.82, 1.55); g.add(body);
+  const tip = sph(0.07, M.imoCut, 0, 0.02, 0.22); g.add(tip);
+  return g;
+}
+const crate = new THREE.Group();
+{
+  crate.add(box(1.1, 0.14, 0.8, M.woodDark, 0, 0.07, 0));
+  crate.add(box(1.1, 0.5, 0.08, M.wood, 0, 0.3, -0.36)); crate.add(box(1.1, 0.5, 0.08, M.wood, 0, 0.3, 0.36));
+  crate.add(box(0.08, 0.5, 0.8, M.wood, -0.51, 0.3, 0)); crate.add(box(0.08, 0.5, 0.8, M.wood, 0.51, 0.3, 0));
+  for (let i = 0; i < 7; i++) { const im = makeImo(false); im.position.set(rand(-0.35, 0.35), 0.52, rand(-0.2, 0.2)); im.rotation.y = rand(0, 3); crate.add(im); }
+  crate.position.set(0.95, 0, 0.55); scene.add(crate);
+}
+const steamPool = [];
+for (let i = 0; i < 8; i++) {
+  const s = sph(rand(0.07, 0.13), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }), 0.95 + rand(-0.3, 0.3), 0.8, 0.55 + rand(-0.15, 0.15));
+  s.userData.t = Math.random(); scene.add(s); steamPool.push(s);
+}
+
+/* ---------- farmer character ---------- */
+function limb(r, len, mat) {
+  const g = new THREE.Group();
+  const m = cyl(r, r * 0.85, len, mat, 0, -len / 2, 0); g.add(m);
+  return g;
+}
+function makeFarmer() {
+  const root = new THREE.Group();          // world position / flight pitch lives here
+  const body = new THREE.Group(); root.add(body);
+  // legs (pivot at hip, y=0.95)
+  const legL = limb(0.11, 0.9, M.pants); legL.position.set(-0.17, 0.95, 0); body.add(legL);
+  const legR = limb(0.11, 0.9, M.pants); legR.position.set(0.17, 0.95, 0); body.add(legR);
+  legL.add(box(0.16, 0.09, 0.3, M.white, 0, -0.92, 0.05));
+  legR.add(box(0.16, 0.09, 0.3, M.white, 0, -0.92, 0.05));
+  // torso: samue top
+  const torso = new THREE.Group(); torso.position.y = 0.95; body.add(torso);
+  const chest = cyl(0.30, 0.36, 0.78, M.samue, 0, 0.39, 0, 12); torso.add(chest);
+  const collarL = box(0.09, 0.5, 0.03, M.samueTrim, -0.09, 0.52, 0.30); collarL.rotation.z = 0.5; torso.add(collarL);
+  const collarR = box(0.09, 0.5, 0.03, M.samueTrim, 0.09, 0.52, 0.30); collarR.rotation.z = -0.5; torso.add(collarR);
+  torso.add(cyl(0.365, 0.365, 0.1, M.sash, 0, 0.10, 0, 12));
+  const belly = sph(0.30, M.samue, 0, 0.30, 0.16); belly.scale.set(1, 1.05, 0.75); torso.add(belly);
+  const butt = sph(0.24, M.pants, 0, 0.06, -0.26); butt.scale.set(1.15, 0.9, 0.8); torso.add(butt);
+  // arms (pivot at shoulder)
+  const armL = limb(0.085, 0.72, M.samue); armL.position.set(-0.40, 1.62, 0); body.add(armL);
+  const armR = limb(0.085, 0.72, M.samue); armR.position.set(0.40, 1.62, 0); body.add(armR);
+  armL.add(sph(0.095, M.skin, 0, -0.76, 0)); armR.add(sph(0.095, M.skin, 0, -0.76, 0));
+  const heldImo = makeImo(false); heldImo.position.set(0, -0.62, 0.06); heldImo.visible = false; armR.add(heldImo);
+  // head + straw hat
+  const headG = new THREE.Group(); headG.position.y = 1.86; body.add(headG);
+  headG.add(sph(0.235, M.skin, 0, 0.08, 0));
+  headG.add(sph(0.05, M.skin, 0, 0.04, 0.23));
+  // face: eyes, brows, mustache, mouth, cheeks
+  const eyeW = new THREE.MeshLambertMaterial({ color: 0xffffff }), eyeB = new THREE.MeshLambertMaterial({ color: 0x24211e });
+  for (const sx of [-1, 1]) {
+    headG.add(sph(0.048, eyeW, sx * 0.092, 0.13, 0.185));
+    headG.add(sph(0.024, eyeB, sx * 0.092, 0.13, 0.222));
+    const brow = box(0.11, 0.026, 0.02, new THREE.MeshLambertMaterial({ color: 0x4a3a28 }), sx * 0.095, 0.208, 0.195); brow.rotation.z = -sx * 0.14; headG.add(brow);
+    const cheek = sph(0.05, new THREE.MeshLambertMaterial({ color: 0xe89a8a }), sx * 0.148, -0.01, 0.15); cheek.scale.set(1, 0.7, 0.4); headG.add(cheek);
+  }
+  headG.add(box(0.17, 0.04, 0.03, new THREE.MeshLambertMaterial({ color: 0x6b5a4a }), 0, -0.018, 0.20));
+  const mouth = box(0.085, 0.024, 0.02, new THREE.MeshLambertMaterial({ color: 0x7a3b2e }), 0, -0.085, 0.195); headG.add(mouth);
+  const brim = cyl(0.46, 0.48, 0.045, M.hat, 0, 0.26, 0, 16); headG.add(brim);
+  const crown = cyl(0.10, 0.24, 0.20, M.hat, 0, 0.36, 0, 12); headG.add(crown);
+  headG.add(cyl(0.245, 0.25, 0.07, M.hatBand, 0, 0.285, 0, 12));
+  root.userData = { body, legL, legR, armL, armR, headG, belly, butt, heldImo, torso, mouth };
+  return root;
+}
+const farmer = makeFarmer(); scene.add(farmer);
+
+/* ---------- particles ---------- */
+const P_MAX = 240;
+const pPool = [];
+const pGeo = new THREE.SphereGeometry(1, 8, 6);
+for (let i = 0; i < P_MAX; i++) {
+  const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  m.visible = false; scene.add(m);
+  pPool.push({ m, life: 0, max: 1, vel: new THREE.Vector3(), size: 0.2, grav: 0, grow: 0, fade: 1 });
+}
+let pIdx = 0;
+function spawnP(x, y, z, vx, vy, vz, life, size, color, opt = {}) {
+  const p = pPool[pIdx]; pIdx = (pIdx + 1) % P_MAX;
+  p.m.visible = true; p.m.position.set(x, y, z);
+  p.vel.set(vx, vy, vz); p.life = life; p.max = life; p.size = size;
+  p.m.material.color.setHex(color); p.m.material.opacity = opt.op != null ? opt.op : 0.85;
+  p.grav = opt.grav || 0; p.grow = opt.grow || 0; p.fade = opt.op != null ? opt.op : 0.85;
+  p.m.scale.setScalar(size);
+}
+function stepParticles(dt) {
+  for (const p of pPool) {
+    if (!p.m.visible) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.m.visible = false; continue; }
+    p.vel.y -= p.grav * dt;
+    p.m.position.addScaledVector(p.vel, dt);
+    if (p.grow) p.m.scale.setScalar(p.size * (1 + p.grow * (1 - p.life / p.max) * 2));
+    p.m.material.opacity = p.fade * clamp(p.life / p.max, 0, 1);
+  }
+}
+
+/* ---------- flight props (scenery bands) ---------- */
+const propMakers = {
+  fieldRow() { const g = new THREE.Group(); const r = box(3.4, 0.26, 0.55, M.dirt, 0, 0.13, 0); g.add(r); for (let j = 0; j < 4; j++) { const lv = sph(0.2, M.leaf, -1.3 + j * 0.85, 0.34, 0); lv.scale.y = 0.55; g.add(lv); } return g; },
+  house() { const g = new THREE.Group(); g.add(box(1.5, 1.1, 1.2, M.white, 0, 0.55, 0)); const r = cyl(0.01, 1.15, 0.6, new THREE.MeshLambertMaterial({ color: 0xb0483a }), 0, 1.4, 0, 4); r.rotation.y = Math.PI / 4; r.scale.z = 0.8; g.add(r); g.add(box(0.22, 0.5, 0.22, new THREE.MeshLambertMaterial({ color: 0x9a8f85 }), 0.45, 1.55, 0.2)); g.add(box(0.4, 0.7, 0.05, M.woodDark, -0.25, 0.35, 0.62)); g.add(box(0.42, 0.42, 0.05, new THREE.MeshLambertMaterial({ color: 0xffd94e }), 0.38, 0.68, 0.62)); return g; },
+  pole() { const g = new THREE.Group(); g.add(cyl(0.05, 0.06, 2.6, M.woodDark, 0, 1.3, 0)); g.add(box(0.9, 0.07, 0.07, M.woodDark, 0, 2.35, 0)); g.add(cyl(0.09, 0.13, 0.22, new THREE.MeshLambertMaterial({ color: 0x707880 }), 0, 2.2, 0)); return g; },
+  tree() { const g = new THREE.Group(); g.add(cyl(0.09, 0.13, 0.9, M.woodDark, 0, 0.45, 0)); const pine = new THREE.MeshLambertMaterial({ color: 0x356b35 }); g.add(cyl(0.01, 0.88, 1.15, pine, 0, 1.25, 0, 8)); g.add(cyl(0.01, 0.62, 0.95, pine, 0, 1.85, 0, 8)); return g; },
+  mountain() { const g = new THREE.Group(); const m = cyl(0.2, 2.6, 2.2, new THREE.MeshLambertMaterial({ color: 0x6d84a0 }), 0, 1.1, 0, 7); g.add(m); g.add(cyl(0.2, 0.75, 0.6, M.white, 0, 2.05, 0, 7)); return g; },
+  fuji() { const g = new THREE.Group(); const m = cyl(0.7, 4.6, 3.4, new THREE.MeshLambertMaterial({ color: 0x5d7ba6 }), 0, 1.7, 0, 18); g.add(m); const cap = cyl(0.7, 1.6, 0.9, M.white, 0, 3.15, 0, 18); g.add(cap); g.scale.setScalar(1.7); return g; },
+  island() { const g = new THREE.Group(); const s = cyl(1.3, 1.7, 0.35, new THREE.MeshLambertMaterial({ color: 0xe6d29a }), 0, 0.1, 0); g.add(s); g.add(propMakers.palm()); if (Math.random() < 0.45) { const s2 = cyl(0.7, 0.95, 0.3, s.material, 2.1, 0.08, 0.7); g.add(s2); const p2 = propMakers.palm(); p2.position.set(2.1, 0.1, 0.7); p2.scale.setScalar(0.75); g.add(p2); } return g; },
+  palm() { const g = new THREE.Group(); const t = cyl(0.06, 0.09, 1.5, M.wood, 0.15, 0.75, 0); t.rotation.z = -0.18; g.add(t); for (let i = 0; i < 5; i++) { const f = box(0.95, 0.04, 0.16, M.leaf, 0.3, 1.55, 0); f.rotation.z = 0.5; const w = new THREE.Group(); w.rotation.y = i / 5 * Math.PI * 2; w.add(f); g.add(w); } return g; },
+  ship() { const g = new THREE.Group(); g.add(box(1.9, 0.4, 0.5, M.red, 0, 0.25, 0)); g.add(box(0.5, 0.35, 0.4, M.white, -0.55, 0.6, 0)); g.add(box(0.55, 0.3, 0.42, new THREE.MeshLambertMaterial({ color: 0xe87e2e }), 0.25, 0.6, 0)); g.add(box(0.55, 0.3, 0.42, new THREE.MeshLambertMaterial({ color: 0x3f74b5 }), 0.25, 0.9, 0)); g.add(cyl(0.07, 0.07, 0.5, M.woodDark, -0.55, 0.95, 0)); g.add(cyl(0.03, 0.03, 1.3, M.woodDark, 0.75, 0.9, 0)); return g; },
+  building() { const g = new THREE.Group(); const h = rand(1.6, 3.2); const wall = new THREE.MeshLambertMaterial({ color: 0xb9c2cc }); const win = new THREE.MeshLambertMaterial({ color: 0xe8f0f8 }); g.add(box(0.9, h, 0.9, wall, 0, h / 2, 0)); for (let i = 0; i < Math.floor(h / 0.55); i++) g.add(box(0.94, 0.16, 0.94, win, 0, 0.45 + i * 0.55, 0)); g.add(cyl(0.16, 0.16, 0.3, wall, 0.2, h + 0.15, 0.1)); return g; },
+  skyscraper() { const g = new THREE.Group(); const h = rand(3.2, 5.2); const wall = new THREE.MeshLambertMaterial({ color: 0x8fa3b8 }); const win = new THREE.MeshLambertMaterial({ color: 0xd8ecfa }); g.add(box(1.0, h, 1.0, wall, 0, h / 2, 0)); for (let i = 0; i < Math.floor(h / 0.5); i++) g.add(box(1.04, 0.15, 1.04, win, 0, 0.4 + i * 0.5, 0)); g.add(box(0.2, 0.7, 0.2, M.red, 0, h + 0.3, 0)); g.add(sph(0.07, M.red, 0, h + 0.68, 0)); return g; },
+  mesa() { const g = new THREE.Group(); const mm = new THREE.MeshLambertMaterial({ color: 0xb3703f }); g.add(cyl(1.5, 1.9, 1.3, mm, 0, 0.65, 0, 9)); g.add(cyl(0.9, 1.15, 0.7, mm, 0.2, 1.65, 0, 9)); return g; },
+  tower() { const g = new THREE.Group(); const mat = new THREE.MeshLambertMaterial({ color: 0x707880 }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = box(0.12, 2.6, 0.12, mat, sx * 0.42, 1.3, sz * 0.42); leg.rotation.z = sx * 0.16; leg.rotation.x = -sz * 0.16; g.add(leg); } g.add(box(1.0, 0.14, 1.0, mat, 0, 1.35, 0)); g.add(box(0.55, 0.12, 0.55, mat, 0, 2.3, 0)); g.add(cyl(0.01, 0.16, 1.1, mat, 0, 2.9, 0, 4)); return g; },
+  pyramid() { const g = new THREE.Group(); const p = cyl(0.05, 2.0, 1.6, new THREE.MeshLambertMaterial({ color: 0xd9bd7f }), 0, 0.8, 0, 4); p.rotation.y = Math.PI / 4; g.add(p); return g; },
+  acacia() { const g = new THREE.Group(); g.add(cyl(0.07, 0.11, 1.1, M.woodDark, 0, 0.55, 0)); const f = cyl(1.05, 1.05, 0.14, M.leaf, 0, 1.25, 0, 10); g.add(f); return g; },
+  pagoda() { const g = new THREE.Group(); let y = 0; for (let i = 0; i < 5; i++) { const w = 1.15 - i * 0.17; g.add(box(w, 0.42, w, i % 2 ? M.red : M.white, 0, y + 0.21, 0)); const r = cyl(0.02, w * 0.88, 0.18, M.woodDark, 0, y + 0.48, 0, 4); r.rotation.y = Math.PI / 4; g.add(r); y += 0.52; } g.add(cyl(0.02, 0.02, 0.55, M.gold, 0, y + 0.25, 0)); g.add(sph(0.06, M.gold, 0, y + 0.55, 0)); return g; },
+  torii() { const g = new THREE.Group(); g.add(cyl(0.09, 0.11, 1.7, M.red, -0.7, 0.85, 0)); g.add(cyl(0.09, 0.11, 1.7, M.red, 0.7, 0.85, 0)); g.add(box(2.1, 0.16, 0.16, M.red, 0, 1.78, 0)); g.add(box(1.5, 0.12, 0.12, M.red, 0, 1.42, 0)); return g; },
+  wave() { const g = new THREE.Group(); g.add(box(rand(1.2, 2.4), 0.06, 0.2, M.white, 0, 0.06, 0)); return g; },
+};
+const BANDS = [
+  { at: 0, key: 'farm', label: '日本の畑', land: '日本の畑', ground: 0x77a24b, props: ['fieldRow', 'house', 'pole', 'tree'] },
+  { at: 2500, key: 'town', label: '町', land: '町', ground: 0x8aa860, props: ['house', 'building', 'pole', 'tree'] },
+  { at: 15000, key: 'mount', label: '山あい', land: '山あい', ground: 0x6f9a52, props: ['mountain', 'tree', 'mountain'] },
+  { at: 45000, key: 'sea1', label: '近海', land: '近海沖', sea: true, ground: 0x3f7fbf, props: ['wave', 'wave', 'island', 'ship'] },
+  { at: 300000, key: 'pac', label: '太平洋', land: '太平洋', sea: true, ground: 0x3574b8, props: ['wave', 'wave', 'wave', 'island'] },
+  { at: 2800000, key: 'hawaii', label: 'ハワイ', land: 'ハワイ沖', sea: true, ground: 0x3f83c2, props: ['island', 'palm', 'wave', 'island'] },
+  { at: 4200000, key: 'pac2', label: '太平洋', land: '太平洋', sea: true, ground: 0x3574b8, props: ['wave', 'wave', 'ship', 'wave'] },
+  { at: 6500000, key: 'usa', label: 'アメリカ', land: 'アメリカ', ground: 0x9aa055, props: ['mesa', 'skyscraper', 'building', 'mesa'] },
+  { at: 10500000, key: 'atl', label: '大西洋', land: '大西洋', sea: true, ground: 0x3574b8, props: ['wave', 'ship', 'wave', 'wave'] },
+  { at: 13500000, key: 'eu', label: 'ヨーロッパ', land: 'ヨーロッパ', ground: 0x7fa05a, props: ['tower', 'building', 'house', 'building'] },
+  { at: 17500000, key: 'africa', label: 'アフリカ', land: 'アフリカ', ground: 0xc2a35e, props: ['acacia', 'pyramid', 'acacia', 'acacia'] },
+  { at: 22500000, key: 'ind', label: 'インド洋', land: 'インド洋', sea: true, ground: 0x3574b8, props: ['wave', 'wave', 'island', 'wave'] },
+  { at: 29000000, key: 'asia', label: 'アジア', land: 'アジア', ground: 0x74a057, props: ['mountain', 'pagoda', 'mountain', 'tree'] },
+  { at: 35000000, key: 'jpsea', label: '日本近海', land: '日本近海', sea: true, ground: 0x3f7fbf, props: ['wave', 'island', 'wave', 'torii'] },
+  { at: 38500000, key: 'japan', label: '日本', land: '日本', ground: 0x77a24b, props: ['fieldRow', 'house', 'torii', 'tree'] },
+];
+const LAP = 40075000;
+const LANDMARKS = { town: 'skyscraper', mount: 'fuji', sea1: 'ship', pac: 'island', hawaii: 'island', pac2: 'ship', usa: 'skyscraper', atl: 'ship', eu: 'tower', africa: 'pyramid', ind: 'island', asia: 'pagoda', jpsea: 'torii', japan: 'torii' };
+const SKY_STOPS = [[0, 0x79a6d2], [0.20, 0x86a8d8], [0.30, 0xe8905a], [0.40, 0x2c3555], [0.55, 0x0d1b33], [0.70, 0x3a4a72], [0.80, 0xe8a37c], [0.90, 0x79a6d2], [1.0, 0x79a6d2]];
+const skyStopCols = SKY_STOPS.map(s => new THREE.Color(s[1]));
+function cycleSky(c, out) {
+  for (let i = 0; i < SKY_STOPS.length - 1; i++) {
+    const a = SKY_STOPS[i], b = SKY_STOPS[i + 1];
+    if (c >= a[0] && c <= b[0]) { out.copy(skyStopCols[i]).lerp(skyStopCols[i + 1], (c - a[0]) / Math.max(0.0001, b[0] - a[0])); return out; }
+  }
+  out.setHex(0x79a6d2); return out;
+}
+function bandAt(dist) {
+  const d = ((dist % LAP) + LAP) % LAP;
+  let b = BANDS[0];
+  for (const bb of BANDS) if (d >= bb.at) b = bb;
+  return b;
+}
+const props = [];
+function spawnProp(x, band, back, forceKind) {
+  const kind = forceKind || pick(band.props);
+  const g = propMakers[kind]();
+  if (kind !== 'wave') g.scale.setScalar(back ? rand(1.5, 2.1) : rand(1.1, 1.45));
+  g.position.set(x, 0, back ? rand(-16, -7) : rand(-4.5, 1.5));
+  if (kind === 'wave') g.position.y = 0.02;
+  scene.add(g);
+  props.push({ g, kind });
+}
+function clearProps() { for (const p of props) scene.remove(p.g); props.length = 0; }
+
+/* sea surface streaks (fill the ocean bands) */
+const seaStreaks = new THREE.Group(); seaStreaks.visible = false; scene.add(seaStreaks);
+for (let i = 0; i < 30; i++) {
+  const w = box(rand(0.9, 2.6), 0.05, 0.16, M.white, rand(-38, 38), 0.04, rand(-7, 3));
+  w.material = new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.5 });
+  seaStreaks.add(w);
+}
+
+/* clouds */
+const clouds = [];
+for (let i = 0; i < 11; i++) {
+  const g = new THREE.Group();
+  const n = 3 + (Math.random() * 3 | 0);
+  for (let j = 0; j < n; j++) { const s = sph(rand(0.5, 1.0), M.cloud, j * 0.75 - n * 0.35, rand(-0.12, 0.12), rand(-0.2, 0.2)); s.scale.y = 0.55; g.add(s); }
+  g.position.set(rand(-45, 45), rand(3.5, 11), rand(-14, -2));
+  scene.add(g); clouds.push(g);
+}
+/* birds + plane events */
+const birds = new THREE.Group();
+for (let i = 0; i < 7; i++) {
+  const b = new THREE.Group();
+  const wmat = new THREE.MeshBasicMaterial({ color: 0x333a44, side: THREE.DoubleSide });
+  const w1 = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.2), wmat); w1.position.x = -0.26;
+  const w2 = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.2), wmat); w2.position.x = 0.26;
+  const pivotL = new THREE.Group(); pivotL.add(w1); const pivotR = new THREE.Group(); pivotR.add(w2);
+  b.add(pivotL); b.add(pivotR); b.userData = { pivotL, pivotR };
+  b.position.set(rand(-2.5, 2.5), rand(-1, 1), rand(-1, 0));
+  birds.add(b);
+}
+birds.visible = false; scene.add(birds);
+const planeG = new THREE.Group();
+{
+  const fus = cyl(0.28, 0.28, 3.4, M.white, 0, 0, 0); fus.rotation.z = Math.PI / 2; planeG.add(fus);
+  planeG.add(box(1.7, 0.07, 0.55, M.red, -0.1, 0, 0));
+  const tail = box(0.6, 0.55, 0.07, M.red, -1.65, 0.3, 0); planeG.add(tail);
+  planeG.visible = false; scene.add(planeG);
+}
+
+/* ---------- game state ---------- */
+const EAT_TIME = 10;
+const G = {
+  phase: 'title', t: 0,
+  eatT: 0, count: 0, effN: 0, pending: 0, eatAnimT: 0, biteDone: false, poseRX: -2.0, poseRZ: -0.9,
+  baseD: 0, igniteT: 0, igniteCycle: 0, igniteMult: 1, igniteLabel: '', lmDone: null, bandKey: 'farm',
+  readyT: 0, readyStage: -1,
+  angleT: 0, anglePos: 0, angleDeg: 45, angleMult: 1, angleLabel: '',
+  P: 1, D: 0, flyT: 0, flyDur: 8, dist: 0, altMax: 4, belly0: 1,
+  landT: 0, landSea: false, place: '', fujiSpawned: false, birdsFired: false, planeFired: false, planeHit: false, crashed: false, snapKind: '', fallT: 0, fallPitch0: 0,
+  best: storeGet('imo_best', 0), resultShown: false,
+};
+const popEl = $('pop');
+function pop(txt) { popEl.textContent = txt; popEl.classList.remove('on'); void popEl.offsetWidth; popEl.classList.add('on'); }
+
+const U = farmer.userData;
+function bellyScale() { return 1 + Math.min(0.55, G.count * 0.012); }
+
+function resetFarmer() {
+  farmer.position.set(0, 0, 0); farmer.rotation.set(0, 0.55, 0);
+  U.body.rotation.set(0, 0, 0); U.body.position.y = 0;
+  U.legL.rotation.set(0, 0, 0); U.legR.rotation.set(0, 0, 0);
+  U.armL.rotation.set(-0.15, 0, 0.12); U.armR.rotation.set(-0.25, 0, -0.12);
+  U.headG.rotation.set(0, 0, 0);
+  U.belly.scale.set(1, 1.05, 0.75); U.butt.scale.set(1.15, 0.9, 0.8);
+  U.heldImo.visible = false;
+  U.heldImo.children[0].material = M.imo;
+}
+function showTitle() {
+  G.phase = 'title'; G.resultShown = false;
+  birds.visible = false; planeG.visible = false; seaStreaks.visible = false;
+  resetFarmer(); clearProps();
+  farm.visible = true; crate.visible = true;
+  scene.background.setHex(0x79a6d2); groundMat.color.setHex(0x77a24b);
+  stars.material.opacity = 0; moonMesh.material.opacity = 0;
+  $('timePill').style.display = 'none'; $('imoPill').style.display = 'none';
+  $('distPill').style.display = 'none'; $('placePill').style.display = 'none'; $('gasWrap').style.display = 'none';
+  $('resultScr').classList.remove('on'); $('rankScr').classList.remove('on'); $('titleScr').classList.add('on');
+  $('nameInput').value = storeGetS('imo_name', '');
+  $('titleBest').textContent = G.best > 0 ? 'ベスト： ' + fmtDist(G.best) : '';
+}
+function startGame() {
+  storeSetS('imo_name', $('nameInput').value.trim());
+  G.phase = 'ready'; G.readyT = 0; G.readyStage = -1; { const rt = $('readyText'); rt.classList.remove('go', 'go2'); rt.style.opacity = '0'; }
+  G.eatT = 0; G.count = 0; G.effN = 0; G.pending = 0; G.eatAnimT = 0; G.resultShown = false;
+  G.igniteMult = 1; G.igniteLabel = '';
+  G.angleMult = 1; G.angleLabel = ''; G.angleDeg = 45; G.lastTapMs = 0;
+  birds.visible = false; planeG.visible = false; seaStreaks.visible = false;
+  $('igniteWrap').classList.remove('on'); $('angleWrap').classList.remove('on');
+  G.fujiSpawned = false; G.birdsFired = false; G.planeFired = false; G.planeHit = false; G.crashed = false; G.snapKind = ''; hasSnap = false; snapAlt = -1;
+  resetFarmer(); clearProps();
+  farm.visible = true; crate.visible = true;
+  scene.background.setHex(0x79a6d2); groundMat.color.setHex(0x77a24b);
+  $('titleScr').classList.remove('on'); $('resultScr').classList.remove('on'); $('rankScr').classList.remove('on');
+  $('timePill').style.display = ''; $('imoPill').style.display = ''; $('gasWrap').style.display = '';
+  $('distPill').style.display = 'none'; $('placePill').style.display = 'none';
+  $('gasLabel').textContent = 'ガス';
+  $('imoPill').textContent = '🍠 ×0';
+  sfx.ui();
+}
+const ONO_WORDS = ['パクッ', 'パクパク', 'もぐもぐ', 'もぐっ', 'パク'];
+function spawnOnomat() {
+  if (document.querySelectorAll('.onomat').length > 7) return;
+  const d = document.createElement('div');
+  d.className = 'onomat'; d.textContent = pick(ONO_WORDS);
+  d.style.left = rand(22, 66) + '%'; d.style.top = rand(23, 40) + '%';
+  d.style.fontSize = rand(19, 28).toFixed(0) + 'px';
+  d.style.setProperty('--rot', rand(-14, 14).toFixed(0) + 'deg');
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 820);
+}
+function eatBiteStart() {
+  G.eatAnimT = 0.12; G.biteDone = false;
+  U.heldImo.visible = true;
+}
+function eatBiteMid() {
+  G.count++;
+  G.effN += 1; sfx.munch(); spawnOnomat();
+  if (G.count % 20 === 0) sfx.burp();
+  U.heldImo.visible = false;
+  const bs = bellyScale(); U.belly.scale.set(bs, 1.05 * bs, 0.75 * bs);
+  for (let i = 0; i < 3; i++) spawnP(0.62, 1.72, 0.42, rand(-0.5, 0.5), rand(-0.4, 0.3), rand(0.2, 0.7), 0.45, 0.035, 0xd9b06a, { grav: 3, op: 0.9 });
+  $('imoPill').textContent = '🍠 ×' + G.count;
+  $('gasBar').style.width = clamp(G.effN / 75 * 100, 0, 100) + '%';
+}
+function finishEat() {
+  U.heldImo.visible = false;
+  G.P = clamp(0.75 + (G.count / EAT_TIME) * 0.11, 0.75, 1.75);
+  G.baseD = Math.max(30, Math.round(0.25 * Math.pow(Math.max(G.effN, 1), 4.32) * G.P));
+  G.belly0 = bellyScale();
+  $('timePill').style.display = 'none'; $('imoPill').style.display = 'none';
+  G.noGas = G.count <= 0;
+  if (G.noGas) { // ate nothing: no gas, no flight — just a sad little fizzle
+    G.D = 0; G.angleDeg = 0; G.angleMult = 1; G.angleLabel = ''; G.igniteMult = 1; G.igniteLabel = 'ガスなし';
+    G.phase = 'fizzle'; G.t = 0;
+    for (let i = 0; i < 3; i++) spawnP(-0.2 - i * 0.12, 0.55, -0.55, rand(-0.4, -0.15), rand(0.12, 0.3), rand(-0.55, -0.35), rand(0.5, 0.8), 0.10, 0xbbbbbb, { grow: 1.2, op: 0.5 });
+    noiseBurst(0.18, 500, 0.05); tone(160, 60, 0.5, 'sine', 0.08);
+    return;
+  }
+  // first the launch angle: stop the sweeping bar
+  G.phase = 'angle'; G.angleT = 0; G.anglePos = 0; G.angleDeg = 45; G.angleMult = 1; G.angleLabel = '';
+  $('angleWrap').classList.add('on');
+  sfx.burp();
+}
+function angleMultFor(deg) { return Math.round((0.05 + 1.25 * Math.sin(2 * deg * Math.PI / 180)) * 100) / 100; } // projectile range: best at 45°, ~0 at 0°/90°
+function resolveAngle(auto) {
+  if (G.phase !== 'angle') return;
+  const deg = Math.round(G.anglePos * 90);
+  G.angleDeg = deg;
+  G.angleMult = angleMultFor(deg);
+  G.angleLabel = auto ? '角度まかせ' : (Math.abs(deg - 45) <= 5 ? '角度バッチリ！' : deg < 45 ? '浅すぎ…' : '高すぎ…');
+  $('angleWrap').classList.remove('on');
+  // then ignition timing: tap when the shrinking ring meets the target ring
+  G.phase = 'ignite'; G.igniteT = 0; G.igniteCycle = 0; G.igniteMult = 1; G.igniteLabel = '';
+  farmer.rotation.y = Math.PI - 0.3; // back to the camera: watch the butt swell
+  $('igniteWrap').classList.add('on');
+  tone(55, 38, 0.5, 'sawtooth', 0.14);
+}
+function angleTap(gapMs) {
+  if (G.phase !== 'angle' || G.angleT < 1.2) return; // grace after eating ends
+  if (gapMs !== undefined && gapMs < 350) return; // mash rhythm taps (short gaps) never stop the bar — only a deliberate tap after a pause counts
+  resolveAngle(false);
+}
+function resolveIgnite(mult, label) {
+  if (G.phase !== 'ignite') return;
+  G.igniteMult = mult; G.igniteLabel = label;
+  G.D = Math.max(30, Math.round(G.baseD * G.angleMult * mult));
+  G.flyDur = clamp(4.0 + Math.log10(Math.max(G.D, 10)) * 0.5 + (G.D / LAP) * 7.5, 6, 32); // time grows with the number of laps: 1 lap ≈ 15s, 2 laps ≈ 23s
+  G.altMax = clamp(0.9 + 1.15 * (G.D / 1e6) * Math.tan(G.angleDeg * Math.PI / 180), 0.8, 42); // real projectile logic: peak height = range × tan(angle) / 4 — height grows with POWER (distance) × tan(angle), so even 45° reaches space when the flight is huge
+  $('igniteWrap').classList.remove('on');
+  G.phase = 'launch'; G.t = 0;
+  pop(label);
+  if (mult >= 2) { tone(180, 700, 0.3, 'square', 0.10); }
+  else if (mult < 1) { tone(140, 55, 0.45, 'sawtooth', 0.16); noiseBurst(0.3, 400, 0.10); }
+}
+function igniteTap() {
+  if (G.phase !== 'ignite' || G.igniteT < 1.0) return; // 1s grace: mash taps right after eating must not ruin the ignition
+  const size = 240 - (((G.igniteT - 1.0) % 1.5) / 1.5) * 200;
+  const acc = Math.abs(size - 92);
+  if (acc <= 8) resolveIgnite(3.0, 'ドンピシャ！！');
+  else if (acc <= 20) resolveIgnite(2.0, '点火成功！');
+  else if (acc <= 40) resolveIgnite(1.4, '点火');
+  else resolveIgnite(0.8, size > 92 ? '早すぎ…' : '遅すぎ…');
+}
+function startFly() {
+  G.phase = 'fly'; G.flyT = 0; G.dist = 0; G.bandKey = 'farm'; G.lmDone = new Set();
+  U.butt.scale.set(1.15, 0.9, 0.8);
+  U.body.rotation.x = Math.PI / 2 - G.angleDeg * Math.PI / 180; // blast off at the chosen angle
+  U.body.rotation.y = 0; G.spinA = 0; // tumble counter for the vertical somersault
+  farmer.rotation.y = Math.PI / 2;
+  farm.visible = false; crate.visible = false;
+  $('distPill').style.display = ''; $('placePill').style.display = '';
+  $('gasLabel').textContent = 'のこりガス';
+  windStart();
+  // initial props
+  for (let i = 0; i < 16; i++) spawnProp(rand(-24, 32), bandAt(0), i % 3 === 0);
+  sfx.launch();
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; spawnP(-0.5, 0.4, 0, Math.cos(a) * rand(1, 2.6), rand(0.3, 1.4), Math.sin(a) * rand(1, 2.2), rand(0.5, 0.9), 0.16, 0xcbb28a, { op: 0.8 }); }
+  for (let i = 0; i < 9; i++) spawnP(-1.2, 0.8, 0, rand(-4, -1.5), rand(-0.4, 0.6), rand(-0.5, 0.5), rand(0.6, 1.1), 0.3, 0x9aa860, { grow: 1.4, op: 0.75 });
+  pop('発射！');
+}
+function landPlace() { // where he actually comes down: position WITHIN the lap decides — past the start line is not the farm
+  const pos = G.D % LAP;
+  if (pos < 2500) return G.D >= LAP ? '出発地点の畑' : '日本の畑';
+  return bandAt(G.D).land;
+}
+function startFall() { // plane collision: the flight ends here — he flutters down to wherever he is
+  G.phase = 'fall'; G.crashed = true; G.fallT = 0; G.fallPitch0 = U.body.rotation.x; U.body.rotation.y = 0;
+  windSet(0);
+  pop('飛行機にぶつかった！');
+  sfx.thud();
+  for (let i = 0; i < 14; i++) spawnP(farmer.position.x + rand(-0.3, 0.6), farmer.position.y + rand(-0.3, 0.5), rand(-0.3, 0.3), rand(-2, 2), rand(-1, 2), rand(-0.6, 0.6), rand(0.4, 0.8), 0.16, 0xffffff, { op: 0.9 });
+  for (let i = 0; i < 6; i++) spawnP(farmer.position.x + rand(-0.3, 0.6), farmer.position.y + rand(-0.2, 0.6), rand(-0.3, 0.3), rand(-1.5, 1.5), rand(0, 2), rand(-0.5, 0.5), rand(0.3, 0.6), 0.11, 0xffd94d, { op: 0.95 });
+  G.snapKind = 'impact'; renderer.render(scene, camera); captureSnap(); // share photo: the impact moment itself (his call 2026-11-28)
+}
+function startLand() {
+  G.phase = 'land'; G.landT = 0;
+  farmer.position.x = -2.6;
+  G.landSea = !!bandAt(G.D).sea;
+  { // unwind the flight tumble to the nearest equivalent of the landing pitch, so the settle is one short turn at most
+    const pTgt = G.landSea ? 0.5 : 0;
+    U.body.rotation.x = pTgt + ((U.body.rotation.x - pTgt) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    U.body.rotation.y = 0;
+  }
+  windSet(0);
+  if (G.D % LAP < 2500) { // coming down in the farm field: bring the ORIGINAL farm set back and clear generic props out of it
+    farm.visible = true; crate.visible = true;
+    for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i].g.position.x) < 15) { scene.remove(props[i].g); props.splice(i, 1); }
+  }
+  pop(landPlace() + 'に着地！'); // the landing moment pop (his wording) — the result headline carries the ○○に着いた phrasing
+}
+const TIERS = [
+  { max: 2000, title: '村を出られなかった', comments: ['芋が足りなかった。', 'おなら、弱めだった。', '次は満腹でいこう。'] },
+  { max: 50000, title: '県外まで飛んだ', comments: ['畑が小さく見えた。', '風が気持ちよかった。', 'まずまずの滑り出し。'] },
+  { max: 500000, title: '日本を出た', comments: ['海が広かった。', '雲を突き抜けた。', '鳥が驚いてた。'] },
+  { max: 3000000, title: '大洋を渡った', comments: ['水平線しか見えなかった。', '雲の上は静かだった。', '星が近かった。'] },
+  { max: 10000000, title: '大陸まで届いた', comments: ['景色が全部小さかった。', '飛行機と並んだ。', '風圧で顔が伸びた。'] },
+  { max: 20037500, title: '地球半周！', comments: ['もう後戻りできない距離。', '太陽を追い越した気分。', 'おなら、まだ続いてた。'] },
+  { max: 36067500, title: '半周超え！', comments: ['地球の裏側まで来た。', 'もう引き返せない。', '世界は広かった。'] },
+  { max: 40075000, title: 'ほぼ一周', comments: ['出発点が懐かしい。', 'あと少しで帰れた。', '家の明かりが見えた気がした。'] },
+  { max: Infinity, title: '地球一周！！', comments: ['ただいま、と言える距離。', '伝説の一発になった。', '誰にも真似できない。'] },
+];
+function showResult() {
+  if (G.resultShown) return; G.resultShown = true;
+  G.phase = 'result';
+  G.place = landPlace();
+  const tier = TIERS.find(t => G.D < t.max);
+  $('resDist').innerHTML = fmtDistHtml(G.D);
+  $('resTitle').textContent = G.noGas ? tier.title : G.crashed ? '飛行機にぶつかってしまった！' : G.place + 'に着いた！'; // headline = where he arrived (his call — no tier headlines); a plane crash gets its own headline (his ask 2026-11-28); the 0-gas fizzle never left the ground, so it keeps its tier line
+  $('resComment').textContent = pick(tier.comments);
+  if (G.crashed) $('resComment').textContent = pick(['落ちた先は' + G.place + 'だった。', '飛行機には勝てなかった。', '目が回ったまま落ちた。']);
+  else if (G.D >= LAP) { // past a full lap the comment is about the arrival too
+    $('resComment').textContent = G.place === '出発地点の畑' ? pick(['ただいま、と言える距離。', '伝説の一発になった。']) : pick(['伝説の一発になった。', '誰にも真似できない。', '世界は広かった。']);
+  }
+  $('resImo').textContent = G.count + '個';
+  $('resAngle').textContent = G.noGas ? '―' : G.angleDeg + '° ×' + G.angleMult;
+  $('resIgnite').textContent = G.noGas ? 'ガスなし' : G.igniteLabel + (G.igniteMult !== 1 ? ' ×' + G.igniteMult : '');
+  $('resPlace').textContent = G.place;
+  if (G.D > G.best) { G.best = G.D; storeSet('imo_best', G.D); }
+  $('resBest').textContent = 'ベスト： ' + fmtDist(G.best);
+  $('distPill').style.display = 'none'; $('placePill').style.display = 'none'; $('gasWrap').style.display = 'none';
+  $('resultScr').classList.add('on');
+  submitScore(G.D);
+  if (G.D >= 500000) sfx.fanfare();
+}
+
+/* ---------- share image (peak-altitude snapshot) ---------- */
+const snapCanvas = document.createElement('canvas'); snapCanvas.width = 1080; snapCanvas.height = 1080;
+let hasSnap = false, snapAlt = -1, lastSnapT = 0;
+function captureSnap() {
+  const src = renderer.domElement, s = Math.min(src.width, src.height);
+  const ctx = snapCanvas.getContext('2d');
+  ctx.drawImage(src, (src.width - s) / 2, (src.height - s) / 2, s, s, 0, 0, 1080, 1080);
+  hasSnap = true;
+}
+let shareUrl = '';
+function buildShareImage() {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1080;
+  const ctx = cv.getContext('2d');
+  if (hasSnap) ctx.drawImage(snapCanvas, 0, 0);
+  else {
+    const src = renderer.domElement, s = Math.min(src.width, src.height);
+    ctx.drawImage(src, (src.width - s) / 2, (src.height - s) / 2, s, s, 0, 0, 1080, 1080);
+  }
+  const gr = ctx.createLinearGradient(0, 620, 0, 1080);
+  gr.addColorStop(0, 'rgba(10,14,8,0)'); gr.addColorStop(0.35, 'rgba(10,14,8,0.78)'); gr.addColorStop(1, 'rgba(10,14,8,0.92)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 620, 1080, 460);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.font = '900 64px sans-serif'; ctx.fillText('🍠 芋おならワールド', 540, 760);
+  ctx.font = '900 96px sans-serif'; ctx.fillText(fmtDist(G.D), 540, 890);
+  ctx.font = 'bold 44px sans-serif';
+  if (G.crashed) { ctx.font = 'bold 40px sans-serif'; ctx.fillText('芋' + G.count + '個・飛行機にぶつかって' + G.place + 'に落下', 540, 985); }
+  else ctx.fillText('芋' + G.count + '個・着地：' + G.place, 540, 985);
+  return cv;
+}
+function shareText() { return G.crashed ? '『芋おならワールド』で' + fmtDist(G.D).replace(' ', '') + '飛んで、飛行機にぶつかってしまった！（芋' + G.count + '個・落下：' + G.place + '）' : '『芋おならワールド』で' + fmtDist(G.D).replace(' ', '') + '飛んだ！（芋' + G.count + '個・着地：' + G.place + '）'; }
+async function onShare() {
+  const text = shareText();
+  shareUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text + '\nhttps://sa008ta.github.io/imo-onara/');
+  try {
+    const blob = await new Promise(r => buildShareImage().toBlob(r, 'image/png'));
+    const file = new File([blob], 'imo-onara.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+  } catch (e) {}
+  window.open(shareUrl, '_blank');
+}
+
+/* ---------- input ---------- */
+$('tapLayer').addEventListener('pointerdown', e => {
+  ac();
+  const now = performance.now();
+  const gap = now - (G.lastTapMs || 0); G.lastTapMs = now;
+  if (G.phase === 'eat') { G.pending = Math.min(G.pending + 1, 40); }
+  else if (G.phase === 'angle') angleTap(gap);
+  else if (G.phase === 'ignite') igniteTap();
+});
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+$('toTitleBtn').addEventListener('click', showTitle);
+$('rankBtn').addEventListener('click', () => { $('titleScr').classList.remove('on'); $('rankScr').classList.add('on'); loadRanking(); sfx.ui(); });
+$('rankBackBtn').addEventListener('click', () => { $('rankScr').classList.remove('on'); $('titleScr').classList.add('on'); sfx.ui(); });
+$('shareBtn').addEventListener('click', onShare);
+
+/* ---------- camera ---------- */
+function camFor(phase, alt01) {
+  const portrait = innerWidth < innerHeight;
+  if (phase === 'fly' || phase === 'land' || phase === 'fall') {
+    const z = portrait ? 12.4 : 9.2;
+    const y = (portrait ? 3.4 : 3.0) + farmer.position.y * 0.72; // the camera rides up with him (72%), so a steep climb towers in the frame and the ground falls away
+    camera.position.set(-0.6, y, z);
+    camera.lookAt(-0.6, farmer.position.y * 0.90 + 0.3, 0);
+  } else {
+    camera.position.set(2.9, 1.85, portrait ? 6.4 : 5.4);
+    camera.lookAt(0.2, 1.0, 0);
+  }
+}
+
+/* ---------- main loop ---------- */
+const clock = new THREE.Clock();
+const skyDay = new THREE.Color(0x79a6d2), skySpace = new THREE.Color(0x0d1b33), skyTmp = new THREE.Color();
+const groundTmp = new THREE.Color();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  G.t += dt;
+  const t = G.t;
+  let alt01 = 0;
+  let fovT = 56;
+  if (farm.visible) for (const f of swayFns) f(t);
+
+  // steam over the crate
+  if (farm.visible) for (const s of steamPool) {
+    s.userData.t += dt * 0.45; if (s.userData.t > 1) s.userData.t = 0;
+    s.position.y = 0.8 + s.userData.t * 0.8;
+    s.material.opacity = 0.26 * (1 - s.userData.t);
+    s.scale.setScalar(0.65 + s.userData.t * 0.7);
+  }
+
+  if (G.phase === 'title' || G.phase === 'ready') {
+    U.body.position.y = Math.sin(t * 1.6) * 0.02;
+    U.armL.rotation.x = -0.15 + Math.sin(t * 1.3) * 0.06;
+  }
+
+  if (G.phase === 'ready') {
+    G.readyT += dt;
+    const stage = G.readyT < 0.9 ? 0 : 1;
+    if (stage !== G.readyStage) {
+      G.readyStage = stage;
+      const rt = $('readyText');
+      rt.textContent = stage === 0 ? 'よーい' : 'スタート！';
+      rt.classList.remove('go', 'go2'); void rt.offsetWidth;
+      rt.classList.add(stage === 0 ? 'go' : 'go2');
+      if (stage === 1) { tone(740, 1180, 0.16, 'square', 0.08); }
+    }
+    if (G.readyT >= 1.5) { G.phase = 'eat'; const rt = $('readyText'); rt.classList.remove('go', 'go2'); rt.style.opacity = '0'; }
+  }
+
+  if (G.phase === 'eat') {
+    G.eatT += dt;
+    const remain = Math.max(0, EAT_TIME - G.eatT);
+    $('timePill').textContent = '⏱ ' + remain.toFixed(1);
+    if (G.eatAnimT > 0) {
+      G.eatAnimT -= dt;
+      const b = clamp(1 - G.eatAnimT / 0.12, 0, 1);
+      const s = Math.sin(b * Math.PI);
+      // both hands bring the potato to the mouth; head and body lean in to meet it
+      U.armR.rotation.x = lerp(-0.25, G.poseRX, s); U.armL.rotation.x = lerp(-0.15, G.poseRX, s);
+      U.armR.rotation.z = lerp(-0.12, G.poseRZ, s); U.armL.rotation.z = lerp(0.12, -G.poseRZ, s);
+      U.headG.rotation.x = s * 0.42; U.body.rotation.x = s * 0.22;
+      if (U.mouth) U.mouth.scale.y = 1 + s * 2.2;
+      if (b >= 0.5 && !G.biteDone) { G.biteDone = true; eatBiteMid(); }
+      if (G.eatAnimT <= 0) { U.heldImo.visible = false; U.headG.rotation.x = 0; U.body.rotation.x = 0; if (U.mouth) U.mouth.scale.y = 1; }
+    } else if (G.pending > 0) { G.pending--; eatBiteStart(); }
+    else { U.armL.rotation.x = -0.15 + Math.sin(t * 2.2) * 0.05; U.armR.rotation.x = -0.25 + Math.sin(t * 2.2 + 1) * 0.05; U.armL.rotation.z = 0.12; U.armR.rotation.z = -0.12; }
+    U.body.position.y = Math.abs(Math.sin(t * 3.1)) * 0.015;
+    if (G.eatT >= EAT_TIME) finishEat();
+  }
+
+  if (G.phase === 'angle') {
+    G.angleT += dt;
+    const tt = (G.angleT / 0.36) % 2; // fast sweep
+    G.anglePos = tt < 1 ? tt : 2 - tt;
+    $('angleMark').style.bottom = (G.anglePos * 100) + '%';
+    $('angleDeg').textContent = Math.round(G.anglePos * 90) + '°';
+    $('angleBar').style.opacity = G.angleT < 1.2 ? 0.5 : 1;
+    if (G.angleT > 4.2) resolveAngle(true);
+  }
+
+  if (G.phase === 'ignite') {
+    G.igniteT += dt;
+    const it2 = G.igniteT - 1.0; // ring starts shrinking after the 1s grace
+    if (it2 >= 0) {
+      const cyc = Math.floor(it2 / 1.5);
+      if (cyc !== G.igniteCycle) { G.igniteCycle = cyc; if (cyc >= 2) resolveIgnite(0.65, '点火ミス…'); }
+    }
+    if (G.phase === 'ignite') {
+      const ct = it2 < 0 ? 0 : (it2 % 1.5) / 1.5;
+      const size = 240 - ct * 200;
+      const ring = $('ringMove');
+      ring.style.width = size + 'px'; ring.style.height = size + 'px';
+      $('ringTarget').classList.toggle('hot', it2 >= 0 && Math.abs(size - 92) <= 20);
+      const bs = 1 + ct * 0.95 + Math.sin(t * 30) * 0.04;
+      U.butt.scale.set(1.15 * bs, 0.9 * bs, 0.8 * bs);
+      U.body.position.y = -0.20; U.body.rotation.x = 0.36;
+      U.armL.rotation.x = -0.7; U.armR.rotation.x = -0.7;
+      camera.position.x += rand(-0.02, 0.02) * (0.4 + ct); camera.position.y += rand(-0.02, 0.02) * (0.4 + ct);
+    }
+  }
+
+  if (G.phase === 'fizzle') {
+    U.body.rotation.x += (0.30 - U.body.rotation.x) * Math.min(1, dt * 3); // slump
+    U.headG.rotation.x = 0.35;
+    if (G.t > 1.5) showResult();
+  }
+
+  if (G.phase === 'launch') {
+    const lt = G.t / 0.8;
+    U.body.position.y = -0.20 * (1 - Math.min(lt, 1));
+    U.body.rotation.x = 0.36;
+    const bs = 1.95 - Math.min(lt, 1) * 0.95;
+    U.butt.scale.set(1.15 * bs, 0.9 * bs, 0.8 * bs);
+    camera.position.x += rand(-0.05, 0.05); camera.position.y += rand(-0.05, 0.05);
+    if (lt >= 1) startFly();
+  }
+
+  if (G.phase === 'fly') {
+    G.flyT += dt;
+    const p = clamp(G.flyT / G.flyDur, 0, 1);
+    G.dist = G.D * (1 - Math.pow(1 - p, 1.15));
+    const sv = Math.pow(1 - p, 0.3);
+    alt01 = Math.pow(4 * p * (1 - p), 0.9); // true parabola
+    farmer.position.set(-2.6, 0.9 + alt01 * G.altMax, 0);
+    const slope = Math.atan(Math.tan(G.angleDeg * Math.PI / 180) * (1 - 2 * p)); // body follows the trajectory slope: up at the angle, level at the peak, down at the angle
+    G.spinA += dt * 4.2; // vertical tumble: he somersaults head-over-heels in the plane of flight
+    let pitch = Math.PI / 2 - slope + G.spinA;
+    U.body.rotation.x += (pitch - U.body.rotation.x) * Math.min(1, dt * 5);
+    U.legL.rotation.x = Math.sin(t * 21) * 0.28 - 0.1; U.legR.rotation.x = Math.sin(t * 21 + 2) * 0.28 - 0.1;
+    U.armL.rotation.x += (-2.65 - U.armL.rotation.x) * Math.min(1, dt * 4);
+    U.armR.rotation.x += (-2.65 - U.armR.rotation.x) * Math.min(1, dt * 4);
+    const bs = lerp(G.belly0, 0.5, p); U.belly.scale.set(bs, 1.05 * bs, 0.75 * bs);
+    // sky: day cycle by distance around the earth, darkened by altitude
+    const skyK = clamp((farmer.position.y - 3) / 15, 0, 1); // height makes the sky thin out: a steep launch really reaches space at the top
+    cycleSky((G.dist / LAP) % 1, skyTmp);
+    skyTmp.lerp(skySpace, skyK * 0.75); scene.background.copy(skyTmp);
+    const cyc = (G.dist / LAP) % 1;
+    const nightK = clamp(1 - Math.abs(cyc - 0.55) / 0.17, 0, 1);
+    stars.material.opacity = Math.max(skyK * 0.95, nightK * 0.85);
+    moonMesh.material.opacity = Math.max(skyK * 0.9, nightK * 0.85);
+    stars.position.x = -G.dist * 0.00001 % 40;
+    // ground / props scroll
+    const topSpeed = 55 + clamp((Math.log10(Math.max(G.D, 10)) - 3) / 4.6, 0, 1) * 85; // bigger flights scroll far faster
+    const scroll = (4 + sv * topSpeed) * dt * (0.22 + 0.78 * Math.cos(G.angleDeg * Math.PI / 180)); // horizontal speed follows cos(angle): steep = world crawls, shallow = world blasts past
+    fovT = 56 + sv * 11 * (topSpeed / 140);
+    const band = bandAt(G.dist);
+    if (G.bandKey !== band.key) { // band changed: flush props still ahead so nothing out-of-place lingers
+      G.bandKey = band.key;
+      for (let i = props.length - 1; i >= 0; i--) if (props[i].g.position.x > 2 && props[i].kind !== 'lm') { scene.remove(props[i].g); props.splice(i, 1); spawnProp(rand(26, 40), band, Math.random() < 0.3); }
+      // one big signature landmark per band, far side
+      const lm = LANDMARKS[band.key];
+      if (lm && G.lmDone && !G.lmDone.has(band.key)) {
+        G.lmDone.add(band.key);
+        const g = propMakers[lm]();
+        if (lm !== 'fuji') g.scale.setScalar(1.9);
+        g.position.set(36, 0, -11);
+        scene.add(g); props.push({ g, kind: 'lm' });
+      }
+    }
+    groundTmp.setHex(band.ground); groundMat.color.lerp(groundTmp, Math.min(1, dt * 1.5));
+    ground.position.x = 0;
+    for (let i = props.length - 1; i >= 0; i--) {
+      const pr = props[i]; pr.g.position.x -= scroll;
+      if (pr.g.position.x < -34) { scene.remove(pr.g); props.splice(i, 1); spawnProp(rand(30, 38), band, Math.random() < 0.3); if (band.sea && Math.random() < 0.45) spawnProp(rand(30, 40), band, false, 'wave'); }
+    }
+    for (const c of clouds) { c.position.x -= scroll * 0.85 + dt * 0.7; if (c.position.x < -50) { c.position.x = 50; c.position.y = rand(3.5, 11); } }
+    seaStreaks.visible = !!band.sea;
+    if (band.sea) for (const w of seaStreaks.children) { w.position.x -= scroll * 1.02; if (w.position.x < -40) { w.position.x = rand(38, 44); w.position.z = rand(-7, 3); } }
+    // fart puffs + speed streaks
+    if (p < 0.78 && Math.random() < dt * 20 * (1 - p * 0.55)) {
+      spawnP(-3.6, farmer.position.y + 0.1, 0, rand(-4.5, -2.5), rand(-0.3, 0.5), rand(-0.4, 0.4), rand(0.5, 0.9), 0.3, 0xa8b56b, { grow: 1.5, op: 0.7 });
+      sfx.puff();
+    }
+    if (Math.random() < dt * 26 * sv * (0.7 + topSpeed / 200)) spawnP(rand(-2, 6), farmer.position.y + rand(-1.6, 1.6), rand(-0.5, 0.5), -30 - topSpeed * 0.25, 0, 0, 0.45, 0.05, 0xffffff, { op: 0.55 });
+    windSet(sv * (0.35 + alt01 * 0.65));
+    // events
+    if (!G.birdsFired && G.D > 60000 && p > 0.3) {
+      G.birdsFired = true; birds.visible = true; birds.position.set(32, farmer.position.y + rand(-0.4, 1.2), -2);
+    }
+    if (birds.visible) {
+      birds.position.x -= scroll * 1.2 + dt * 4;
+      for (const b of birds.children) { const f = Math.sin(t * 17 + b.position.x) * 0.65; b.userData.pivotL.rotation.z = f; b.userData.pivotR.rotation.z = -f; }
+      if (birds.position.x < -36) birds.visible = false;
+    }
+    if (!G.planeFired && G.D > 1500000 && p > 0.6) {
+      G.planeFired = true; planeG.visible = true;
+      G.planeHit = Math.random() < 0.12; // RARE: this plane is on a collision course
+      if (G.planeHit) planeG.position.set(36, farmer.position.y + 5, 0); // his lane, converging
+      else planeG.position.set(36, farmer.position.y + 2.0, -6);
+    }
+    if (planeG.visible) {
+      planeG.position.x -= scroll * 1.4 + dt * 9;
+      if (G.planeHit) planeG.position.y += (farmer.position.y - planeG.position.y) * Math.min(1, dt * 2.4); // homes in on his altitude
+      if (Math.random() < dt * 30) spawnP(planeG.position.x - 2, planeG.position.y, planeG.position.z, -2, 0.1, 0, 0.8, 0.14, 0xffffff, { grow: 1, op: 0.5 });
+      if (planeG.position.x < -40) planeG.visible = false;
+      if (G.planeHit && planeG.position.x <= farmer.position.x + 0.9) startFall();
+    }
+    // HUD
+    $('distPill').textContent = fmtDist(G.dist);
+    const lap = Math.floor(G.dist / LAP);
+    $('placePill').textContent = (lap > 0 ? (lap + 1) + '周目・' : '') + band.label;
+    $('gasBar').style.width = ((1 - p) * 100) + '%';
+    if (p >= 1) startLand();
+  }
+
+  if (G.phase === 'fall') { // after a plane hit: dizzy flutter down, no more forward flight
+    G.fallT += dt;
+    farmer.position.y -= dt * (1.6 + G.fallT * 2.2);
+    farmer.position.x = -2.6 + Math.sin(G.fallT * 6.5) * 0.55;
+    U.body.rotation.x = G.fallPitch0 + G.fallT * 2.0 + Math.sin(G.fallT * 8) * 0.3; // slow vertical tumble down
+    U.body.rotation.y = 0;
+    U.armL.rotation.z = 2.4 + Math.sin(G.fallT * 10) * 0.3; U.armR.rotation.z = -2.4 + Math.sin(G.fallT * 10 + 1) * 0.3;
+    if (planeG.visible) { planeG.position.x -= dt * 9; if (planeG.position.x < -40) planeG.visible = false; }
+    if (farmer.position.y <= 0.55) { farmer.position.y = 0.55; G.D = Math.max(1, Math.round(G.dist)); startLand(); }
+  }
+
+  if (G.phase === 'land') {
+    G.landT += dt;
+    const lt = clamp(G.landT / 1.5, 0, 1);
+    const targetY = G.landSea ? -0.85 : 0;
+    farmer.position.y = lerp(farmer.position.y, targetY, Math.min(1, dt * (G.landSea ? 1.6 : 3.2)));
+    const targetPitch = G.landSea ? 0.5 : 0;
+    U.body.rotation.x += (targetPitch - U.body.rotation.x) * Math.min(1, dt * (G.landSea ? 3.0 : 9)); // on land he lands on his FEET and sticks ピタッ — the tumble unwinds upright
+    const spinTarget = Math.round(U.body.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+    U.body.rotation.y += (spinTarget - U.body.rotation.y) * Math.min(1, dt * 6); // spin unwinds to a clean stop
+    if (G.landSea) { // drowning: arms flail above the water, legs kick below, splashes keep coming
+      U.armL.rotation.z = 2.6 + Math.sin(t * 11) * 0.55; U.armR.rotation.z = -2.6 + Math.sin(t * 11 + 2) * 0.55;
+      U.armL.rotation.x = Math.sin(t * 7) * 0.3; U.armR.rotation.x = Math.sin(t * 7 + 1) * 0.3;
+      U.legL.rotation.x = Math.sin(t * 10) * 0.5; U.legR.rotation.x = Math.sin(t * 10 + 1.5) * 0.5;
+      if (Math.random() < dt * 6) spawnP(farmer.position.x + rand(-0.2, 0.9), 0.15, rand(-0.4, 0.4), rand(-0.8, 0.8), rand(0.8, 1.8), rand(-0.5, 0.5), rand(0.3, 0.55), 0.07, 0xbfe2ff, { grav: 4, op: 0.85 });
+    } else { // feet-first landing: legs straighten, arms come down, he stands
+      U.legL.rotation.x = G.landedFx ? 0 : Math.sin(t * 9) * 0.3; U.legR.rotation.x = G.landedFx ? 0 : Math.sin(t * 9 + 1.5) * 0.3;
+      U.armL.rotation.x += (-0.15 - U.armL.rotation.x) * Math.min(1, dt * 8); U.armR.rotation.x += (-0.15 - U.armR.rotation.x) * Math.min(1, dt * 8);
+      U.armL.rotation.z += (0.12 - U.armL.rotation.z) * Math.min(1, dt * 8); U.armR.rotation.z += (-0.12 - U.armR.rotation.z) * Math.min(1, dt * 8);
+    }
+    if (G.landT > 0.62 && !G.landedFx) {
+      G.landedFx = true;
+      if (G.landSea) { sfx.splash(); for (let i = 0; i < 18; i++) spawnP(farmer.position.x + rand(-0.4, 1.2), 0.3, rand(-0.4, 0.4), rand(-1.6, 1.6), rand(1.5, 3.4), rand(-0.8, 0.8), rand(0.5, 0.9), 0.09, 0xbfe2ff, { grav: 5, op: 0.9 }); }
+      else { sfx.thud(); for (let i = 0; i < 13; i++) spawnP(farmer.position.x + rand(-0.3, 1.1), 0.25, rand(-0.5, 0.5), rand(-1.8, 1.8), rand(0.6, 2), rand(-1, 1), rand(0.4, 0.8), 0.13, 0xcbb28a, { grav: 3, op: 0.85 }); }
+      if (!G.crashed) { G.snapKind = 'land'; renderer.render(scene, camera); captureSnap(); } // share photo: the landing spot at touchdown (his call 2026-11-28); a crash keeps its impact shot
+    }
+    if (lt >= 1) { G.landedFx = false; showResult(); }
+  }
+
+  stepParticles(dt);
+  if (Math.abs(camera.fov - fovT) > 0.05) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 3.5); camera.updateProjectionMatrix(); }
+  camFor(G.phase, alt01);
+  if (G.phase === 'launch') { camera.position.x += rand(-0.05, 0.05); camera.position.y += rand(-0.05, 0.05); }
+  renderer.render(scene, camera);
+}
+
+resize();
+showTitle();
+animate();
+if (new URLSearchParams(location.search).has('dbg')) {
+  window.__G = { G, startGame, showTitle, finishEat, startFly, showResult, buildShareImage, shareText, farmer, scene, bandAt, landPlace, igniteTap, angleTap, getPitch: () => U.body.rotation.x,
+    eatTap: () => { if (G.phase === 'eat') G.pending = Math.min(G.pending + 1, 40); } };
+}
+</script>
+</body>
+</html>
